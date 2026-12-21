@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>독서미인 아카이브 · 관리자</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#fff5f7;--card:#ffffff;--ink:#4a3440;--mute:#8a6f7b;
+  --rose:#f28aa5;--mint:#d5f2ea;--line:#f3d3dc;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid var(--line)}
+.logo{font-family:"Gaegu",cursive;font-size:32px;color:var(--rose);margin-right:auto}
+button,input{font:inherit;font-size:14px}
+button{cursor:pointer;border:0;border-radius:999px;padding:8px 16px;font-weight:700;background:var(--card);color:var(--ink);min-height:38px}
+.pri{background:var(--rose);color:#fff}
+.min{background:var(--mint)}
+.ghost{background:transparent;border:1.5px solid var(--line)}
+.danger{color:#c23b5a;border:1.5px solid #f2b7c5;background:#fff}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:18px;box-shadow:0 2px 0 var(--line)}
+h2{font-size:19px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+.note{font-size:13px;color:var(--mute)}
+.lock{max-width:380px;margin:12vh auto;text-align:center}
+.lock input{width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;margin:12px 0}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+
+<div id="gate" class="wrap">
+  <div class="card lock">
+    <div class="logo" style="margin:0 0 6px">독서미인 관리자</div>
+    <p class="note">관리자 비밀번호를 입력해 주세요.</p>
+    <form id="pwForm">
+      <input id="pwIn" type="password" placeholder="비밀번호" required autofocus>
+      <button class="pri" type="submit" style="width:100%">들어가기</button>
+      <p id="pwErr" class="note" style="color:#c23b5a;margin-top:8px"></p>
+    </form>
+  </div>
+</div>
+
+<div id="panel" class="wrap" hidden>
+  <header>
+    <span class="logo">독서미인 · 관리자 페이지</span>
+    <button id="csvBtn" class="min" type="button">CSV 내보내기 (엑셀 백업)</button>
+    <a href="index.html"><button class="ghost" type="button">회원용 화면 보기</button></a>
+  </header>
+
+  <div class="card">
+    <h2>현황 요약</h2>
+    <div id="summary" style="display:flex;flex-wrap:wrap;gap:18px;font-size:16px"></div>
+  </div>
+
+  <div class="card">
+    <h2>추가·수정된 모임 기록 관리</h2>
+    <p class="note">기본 내장 모임(35회) 외에 회원이 추가하거나 수정한 기록이 표시됩니다.</p>
+    <div class="scroll" id="logTable"></div>
+  </div>
+
+  <div class="card">
+    <h2>한 줄 감상 관리</h2>
+    <div class="scroll" id="revTable"></div>
+  </div>
+
+  <div class="card">
+    <h2>추천 책 관리</h2>
+    <div class="scroll" id="recTable"></div>
+  </div>
+</div>
+
+<script>
+{
+const ADMIN_PASS='1229'; // ← 여기서 원하는 비밀번호로 바꾸세요.
+const STORE_KEY='dokseomiin-archive-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const MEET=[
+['2024-01-13','행복의 정복','버트런드 러셀','','방학 기념 신년회'],
+['2024-02-24','몰입','황농문','카페 마노아',''],
+['2024-03-23','아주 희미한 빛으로도','최은영','카페 마노아',''],
+['2024-04-20','클라라와 태양','가즈오 이시구로','광교푸른숲도서관 카페','호수공원 산책'],
+['2024-05-18','영혼의 미술관','알랭 드 보통','카페 마노아',''],
+['2024-06-29','이처럼 사소한 것들','클레어 키건','카페 마노아',''],
+['2024-07-20','나는 고양이로소이다','나쓰메 소세키','',''],
+['2024-08-09','마음','나쓰메 소세키','',''],
+['2024-09-07','아버지의 해방일지','정지아','카페 마노아',''],
+['2024-10-19','변신','프란츠 카프카','',''],
+['2024-11-16','각각의 계절','권여선','카페 마노아',''],
+['2024-12-21','채식주의자','한강','고기리 장수촌','송년회 · 드레스코드 리본'],
+['2025-01-18','희랍어 시간','한강','카페 마노아',''],
+['2025-02-15','카라마조프가의 형제들 (1)','도스토옙스키','K헤밍웨이 분당점','1권까지'],
+['2025-03-15','카라마조프가의 형제들 (2)','도스토옙스키','카페 르네상스','2부 6권까지'],
+['2025-04-19','카라마조프가의 형제들 (3)','도스토옙스키','카페 르네상스','이어 읽기'],
+['2025-05-24','다정소감','김혼비','카페 르네상스','카라마조프 완독 축하'],
+['2025-06-21','여름은 오래 그곳에 남아','마쓰이에 마사시','',''],
+['2025-07-26','스토너','존 윌리엄스','',''],
+['2025-08-16','주홍색 연구','아서 코난 도일','',''],
+['2025-09-27','교사의 말공부','','','각자 책장파먹기 1권'],
+['2025-11-01','무지의 즐거움','우치다 다쓰루','몬스마리',''],
+['2025-12-13','레슨 인 케미스트리','보니 가머스','푸른언덕','송년회'],
+['2026-01-16','작은 땅의 야수들','김주혜','올커피앤티',''],
+['2026-02-10','멋진 신세계','올더스 헉슬리','올커피앤티',''],
+['2026-03-28','지와 사랑','헤르만 헤세','올가정원','감명 깊은 구절 낭독'],
+['2026-04-25','0원으로 사는 삶','박정미','봉녕사 카페 금라',''],
+['2026-05-23','작별하지 않는다','한강','본누벨베이커리','그림책 이야기'],
+['2026-06-20','체호프 단편선','안톤 체호프','본누벨베이커리',''],
+['2026-07-25','모순','양귀자','',''],
+['2026-08-29','','','','책 이름이 남아 있지 않아요 · 아시는 분은 고쳐 주세요'],
+['2026-09-20','편안함의 습격','마이클 이스터','본누벨베이커리',''],
+['2026-10-18','대온실 수리 보고서','김금희','정지영커피로스터즈 화홍문점',''],
+['2026-11-29','나는 메트로폴리탄 미술관의 경비원입니다','패트릭 브링리','몬스마리',''],
+['2026-12-20','라쇼몬','아쿠타가와 류노스케','','']
+].map(([date,title,author,place,note])=>({date,title,author,place,note}));
+
+let S={log:[],reviews:[],photos:[],recs:[],people:{}};
+function load(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');
+    S.log=Array.isArray(raw.log)?raw.log:[];
+    S.reviews=Array.isArray(raw.reviews)?raw.reviews:[];
+    S.photos=Array.isArray(raw.photos)?raw.photos:[];
+    S.recs=Array.isArray(raw.recs)?raw.recs:[];
+    S.people=raw.people&&typeof raw.people==='object'?raw.people:{};
+  }catch(e){}
+}
+function save(){localStorage.setItem(STORE_KEY,JSON.stringify(S))}
+function meets(){
+  const m=new Map(MEET.map(x=>[x.date,{...x}]));
+  S.log.forEach(x=>{
+    if(!x.date)return;
+    const o=m.get(x.date)||{date:x.date,title:'',author:'',place:'',note:''};
+    ['title','author','place','note'].forEach(k=>{if(typeof x[k]==='string')o[k]=x[k]});
+    m.set(x.date,o);
+  });
+  return [...m.values()].sort((a,b)=>a.date<b.date?-1:1);
+}
+const nick=(uid,n)=>(S.people[uid]&&S.people[uid].nick)||n||'회원';
+
+function render(){
+  load();
+  const all=meets();
+  $('#summary').innerHTML=`<span>전체 모임: <b>${all.length}회</b></span><span>사진: <b>${S.photos.length}장</b></span><span>한 줄 감상: <b>${S.reviews.length}개</b></span><span>추천 책: <b>${S.recs.length}권</b></span>`;
+
+  $('#logTable').innerHTML=S.log.length?`<table><thead><tr><th>날짜</th><th>책 제목</th><th>지은이</th><th>장소</th><th>관리</th></tr></thead><tbody>`+S.log.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.title)}</td><td>${esc(x.author)}</td><td>${esc(x.place)}</td><td><button class="danger" data-del-log="${esc(x.date)}">삭제</button></td></tr>`).join('')+'</tbody></table>':'<p class="note">추가되거나 수정된 기록이 아직 없어요.</p>';
+
+  $('#revTable').innerHTML=S.reviews.length?`<table><thead><tr><th>날짜</th><th>별명</th><th>별점</th><th>내용</th><th>관리</th></tr></thead><tbody>`+S.reviews.map(r=>`<tr><td>${esc(r.key)}</td><td>${esc(nick(r.uid,r.nick))}</td><td>${'★'.repeat(Number(r.stars)||0)}</td><td>${esc(r.text)}</td><td><button class="danger" data-del-rev="${esc(r.id)}">삭제</button></td></tr>`).join('')+'</tbody></table>':'<p class="note">등록된 한 줄 감상이 없어요.</p>';
+
+  $('#recTable').innerHTML=S.recs.length?`<table><thead><tr><th>책 제목</th><th>지은이</th><th>추천 이유</th><th>별명</th><th>관리</th></tr></thead><tbody>`+S.recs.map(r=>`<tr><td>${esc(r.title)}</td><td>${esc(r.author)}</td><td>${esc(r.why)}</td><td>${esc(nick(r.uid,r.nick))}</td><td><button class="danger" data-del-rec="${esc(r.id)}">삭제</button></td></tr>`).join('')+'</tbody></table>':'<p class="note">등록된 추천 책이 없어요.</p>';
+}
+
+$('#pwForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if($('#pwIn').value===ADMIN_PASS){$('#gate').hidden=true;$('#panel').hidden=false;render();}
+  else{$('#pwErr').textContent='비밀번호가 맞지 않아요.';}
+});
+
+$('#panel').addEventListener('click',e=>{
+  const bl=e.target.closest('button[data-del-log]');
+  if(bl&&confirm('이 모임 기록을 삭제할까요?')){S.log=S.log.filter(x=>x.date!==bl.dataset.delLog);save();render();return}
+  const br=e.target.closest('button[data-del-rev]');
+  if(br&&confirm('이 한 줄 감상을 삭제할까요?')){S.reviews=S.reviews.filter(x=>x.id!==br.dataset.delRev);save();render();return}
+  const bc=e.target.closest('button[data-del-rec]');
+  if(bc&&confirm('이 추천 책을 삭제할까요?')){S.recs=S.recs.filter(x=>x.id!==bc.dataset.delRec);save();render();return}
+});
+
+$('#csvBtn').addEventListener('click',()=>{
+  const rows=meets().map(m=>[
+    m.date,m.title,m.author,m.place,m.note,
+    S.photos.filter(p=>p.key===m.date).length+'장',
+    S.reviews.filter(r=>r.key===m.date).map(r=>`${nick(r.uid,r.nick)}(${r.stars}): ${r.text}`).join(' / ')
+  ]);
+  const head=['날짜','책','지은이','만난 곳','메모','사진 수','한 줄 감상'];
+  const csv='\uFEFF'+[head,...rows].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download=`독서미인_아카이브_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+});
+}
+</script>
+</body>
+</html>

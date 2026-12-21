@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>독서미인 아카이브</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#fff0f3,#2a1f26);
+  --card:light-dark(#ffffff,#36282f);
+  --ink:light-dark(#4a3440,#fbe9ef);
+  --mute:light-dark(#8a6f7b,#cfb3bf);
+  --rose:#f28aa5;
+  --roseS:light-dark(#fad3dd,#4a3039);
+  --mint:light-dark(#d5f2ea,#2d4a43);
+  --mintD:#7ccab4;
+  --line:light-dark(#f3d3dc,#4d3a43);
+  --font-body:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --font-hand:"Nanum Pen Script","Malgun Gothic",cursive;
+  --font-logo:"Gaegu","Malgun Gothic",cursive;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--font-body);overflow-x:clip}
+h1,h2,.hand{font-family:var(--font-hand);font-weight:700;line-height:1.15;margin:0}
+h3{font-size:18px;font-weight:700;margin:0}
+.band{padding-block:clamp(20px,3.5vw,40px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:15px}
+button{cursor:pointer;min-height:42px;border-radius:999px;border:0;padding:0 18px;font-weight:700;color:var(--ink);background:var(--card)}
+:focus-visible{outline:3px solid var(--mintD);outline-offset:2px}
+input,select,textarea{width:100%;min-height:42px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+textarea{min-height:120px;resize:vertical;line-height:1.6}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+.pri{background:var(--rose);color:#fff}
+.min{background:var(--mint);color:var(--ink)}
+.ghost{background:transparent;border:1.5px solid var(--line)}
+.sm{min-height:36px;padding:0 12px;font-size:13px}
+.note{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+
+header.band{padding-block:12px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.logo{font-family:var(--font-logo);font-weight:700;font-size:clamp(32px,7vw,56px);line-height:1.05;flex:1 1 auto;color:var(--rose)}
+.who{display:flex;align-items:center;gap:8px;padding-left:4px}
+.av{display:inline-block;border-radius:50%;flex:none;vertical-align:middle}
+
+.hero{background:var(--roseS);padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,4vw,44px);align-items:end}
+@media(max-width:780px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,5.2vw,52px)}
+.hero p{margin:10px 0 0;max-width:34em;font-size:15px}
+.nums{display:flex;flex-wrap:wrap;gap:10px 26px;margin:18px 0 22px}
+.nums b{display:block;font-family:var(--font-hand);font-size:clamp(32px,4.2vw,42px);line-height:1;color:var(--rose)}
+.nums span{font-size:13px;color:var(--mute)}
+.shelf{display:flex;align-items:flex-end;gap:4px;height:clamp(220px,28vw,310px);border-bottom:14px solid light-dark(#e8a9b9,#5a3a46);padding:12px 6px 0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--rose) transparent;overscroll-behavior-x:contain}
+.shelfnav{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.shelfnav button{width:40px;min-height:40px;padding:0;font-size:18px;background:var(--card)}
+.spine{flex:none;width:clamp(26px,2.3vw,30px);scroll-snap-align:start;border:0;border-radius:6px 6px 0 0;padding:10px 0;min-height:0;color:#4a3440;writing-mode:vertical-rl;font:400 clamp(16px,1.5vw,18px)/1 var(--font-hand);display:flex;align-items:center;overflow:hidden;white-space:nowrap;box-shadow:inset -4px 0 0 rgba(0,0,0,.06),inset 3px 0 0 rgba(255,255,255,.5);transition:transform .15s}
+.spine:hover{transform:translateY(-8px)}
+@media(prefers-reduced-motion:reduce){.spine{transition:none}}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar h2{font-size:34px;flex:1 1 auto}
+.bar input{width:min(100%,250px)}
+.yd{border-top:1.5px solid var(--line)}
+.yr{font-family:var(--font-hand);font-size:34px;padding:10px 4px;color:var(--rose);cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:50px}
+.yr::-webkit-details-marker{display:none}
+.yr::after{content:"펼치기 ▾";margin-left:auto;font:500 13px/1 var(--font-body);color:var(--ink);background:var(--mint);border-radius:99px;padding:7px 12px}
+.yd[open] .yr::after{content:"접기 ▴"}
+.yr .note{font-family:var(--font-body);font-size:14px}
+.yd .grid{margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,185px),1fr));gap:14px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cov{font-size:22px}}
+.card{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 0 var(--line)}
+.card:focus-visible{outline:3px solid var(--mintD)}
+.card:hover .cov{filter:brightness(1.03)}
+.cov{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-family:var(--font-hand);font-size:26px;line-height:1.15;color:#4a3440;background-size:cover;background-position:center}
+.card .meta{padding:10px 12px 12px;font-size:14px}
+.card .meta b{display:block;font-size:16px;line-height:1.35;margin:2px 0}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tag{background:var(--mint);border-radius:99px;padding:2px 9px;font-size:12px;font-weight:500}
+.tag.rt{background:var(--rose);color:#fff;font-weight:700}
+.avg{margin:6px 0 4px;font-size:16px}.avg b{color:var(--rose)}
+
+.recs{background:var(--mint)}
+.recs .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(18px,4vw,40px)}
+@media(max-width:780px){.recs .wrap{grid-template-columns:minmax(0,1fr)}}
+.recs h2{font-size:34px}
+.rec{background:var(--card);border-radius:14px;padding:14px;margin-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.rec b{font-size:16px}
+.box{background:var(--card);border-radius:18px;padding:18px}
+
+dialog{border:0;border-radius:20px;padding:0;background:var(--bg);color:var(--ink);width:min(96vw,780px);max-height:92vh}
+dialog::backdrop{background:rgba(74,52,64,.45)}
+.dlg{padding:20px clamp(16px,3vw,26px) 24px}
+.dhead{display:flex;gap:10px;align-items:flex-start}
+.dhead>div{flex:1}
+.dhead h2{font-size:clamp(28px,5vw,38px)}
+.x{flex:none;width:40px;min-height:40px;padding:0;font-size:18px}
+.sec{margin-top:20px}
+.sec>h3{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.photos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.photos figure{margin:0;flex:none;scroll-snap-align:start;position:relative}
+.photos img{height:170px;width:auto;max-width:80vw;border-radius:12px;display:block;object-fit:cover;cursor:zoom-in}
+.photos figcaption{font-size:13px;color:var(--mute);margin-top:4px}
+.line{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:15px}
+.line p{margin:0;flex:1}
+.stars{color:var(--rose)}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:6px;margin-top:10px}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) auto}.row select{grid-column:1/-1}}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:6px}
+.avs label{margin:0;cursor:pointer;display:flex;justify-content:center;padding:4px;border-radius:50%}
+.avs input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.avs input:checked+svg{outline:3px solid var(--rose);outline-offset:2px;border-radius:50%}
+.avs input:focus-visible+svg{outline:3px solid var(--mintD);outline-offset:2px;border-radius:50%}
+#lb{background:#000;width:min(96vw,1060px)}
+#lb img{display:block;max-width:100%;max-height:84vh;margin:0 auto}
+footer{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <span class="logo hand">독서미인 아카이브</span>
+    <button id="loginBtn" type="button" class="pri">로그인</button>
+  </div>
+</header>
+
+<section class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>함께 읽은 책,<br>함께 보낸 시간</h1>
+      <p>책 한 권과 따뜻한 차 한 잔으로 만난 날들을 모아 두는 우리만의 앨범이에요. 지난 모임을 꺼내 보고, 그날의 사진과 마음을 남겨 주세요.</p>
+      <div class="nums" id="nums"></div>
+    </div>
+    <div>
+      <div class="shelf" id="shelf" tabindex="0" aria-label="지금까지 함께 읽은 책 (옆으로 넘겨 보세요)"></div>
+      <div class="shelfnav"><button type="button" id="shPrev" aria-label="이전 책들">‹</button><button type="button" id="shNext" aria-label="다음 책들">›</button></div>
+    </div>
+  </div>
+</section>
+
+<main class="band">
+  <div class="wrap">
+    <div class="bar">
+      <h2>우리의 책 앨범</h2>
+      <input id="q" type="search" placeholder="책 제목, 작가, 장소로 찾기" aria-label="앨범에서 찾기">
+      <button id="addMeet" type="button" class="min">모임 기록 추가</button>
+      <button id="allOpen" type="button" class="ghost">모두 펼치기</button>
+    </div>
+    <p class="note" id="syncNote"></p>
+    <div id="album"></div>
+  </div>
+</main>
+
+<section class="band recs" id="recs">
+  <div class="wrap">
+    <div>
+      <h2>이 책 어때요?</h2>
+      <p class="note">함께 읽고 싶은 책, 혼자 읽고 좋았던 책을 서로 권해 주세요.</p>
+      <div id="recList"></div>
+    </div>
+    <form class="box" id="recForm">
+      <h3>책 추천하기</h3>
+      <label for="rTitle">책 제목</label><input id="rTitle" required maxlength="80">
+      <label for="rAuthor">지은이</label><input id="rAuthor" maxlength="60">
+      <label for="rWhy">추천하는 마음</label><input id="rWhy" maxlength="160" placeholder="예: 지친 학기말에 위로가 됐어요">
+      <div style="margin-top:14px"><button class="pri" type="submit">추천 남기기</button></div>
+      <p class="note" id="recStatus"></p>
+    </form>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">이 아카이브에는 회원 실명·연락처를 담지 않아요. 다른 분 얼굴이 나온 사진은 동의를 받고 올려 주세요.</div></footer>
+
+<dialog id="det" aria-labelledby="dTitle">
+  <div class="dlg">
+    <div class="dhead">
+      <div>
+        <div class="note" id="dDate"></div>
+        <h2 id="dTitle"></h2>
+        <div id="dSub"></div>
+      </div>
+      <button class="x ghost" type="button" id="dClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="sec" style="margin-top:10px">
+      <button class="ghost sm" type="button" id="dEdit">모임 정보 고치기</button>
+      <button class="ghost sm" type="button" id="dDel" hidden>이 모임 기록 삭제</button>
+    </div>
+    <div class="sec">
+      <h3>그날의 사진 <span class="note" id="pCount"></span></h3>
+      <div class="photos" id="dPhotos"></div>
+      <label class="min" style="display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:999px;font-weight:700;color:var(--ink);cursor:pointer;margin-top:6px" for="pFile">사진 올리기</label>
+      <input id="pFile" type="file" accept="image/*" multiple hidden>
+      <span class="note" id="pStatus" style="margin-left:8px"></span>
+    </div>
+    <div class="sec">
+      <h3>한 줄 감상</h3>
+      <div id="dLines"></div>
+      <form id="lineForm" class="row">
+        <select id="lStars" aria-label="별점">
+          <option value="5">★★★★★ (5)</option>
+          <option value="4">★★★★ (4)</option>
+          <option value="3">★★★ (3)</option>
+          <option value="2">★★ (2)</option>
+          <option value="1">★ (1)</option>
+        </select>
+        <input id="lText" maxlength="140" placeholder="이 책을 한 줄로 남긴다면" aria-label="한 줄 감상" required>
+        <button class="pri" type="submit">남기기</button>
+      </form>
+    </div>
+    <p class="note" id="dStatus"></p>
+  </div>
+</dialog>
+
+<dialog id="mDlg">
+  <form class="dlg" id="mForm">
+    <h2 id="mHead" style="font-size:30px">모임 기록</h2>
+    <label for="mDate">날짜</label><input id="mDate" type="date" required>
+    <label for="mTitle">책 제목</label><input id="mTitle" maxlength="80">
+    <label for="mAuthor">지은이</label><input id="mAuthor" maxlength="60">
+    <label for="mPlace">만난 곳</label><input id="mPlace" maxlength="60">
+    <label for="mNote">그날의 메모</label><input id="mNote" maxlength="120" placeholder="예: 송년회, 구절 낭독">
+    <p class="note" id="mWarn" style="color:var(--rose)"></p>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="pri" type="submit">저장</button>
+      <button class="ghost" type="button" id="mCancel">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="lDlg">
+  <form class="dlg" id="loginForm">
+    <h2 style="font-size:30px">반가워요!</h2>
+    <p class="note">아카이브에서 쓸 별명과 프로필 그림을 골라 주세요. 실명 대신 편한 별명이면 좋아요.</p>
+    <label for="nickIn">별명</label><input id="nickIn" maxlength="12" required>
+    <label>프로필 그림</label>
+    <div class="avs" id="avPick" role="radiogroup" aria-label="프로필 그림"></div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="pri" type="submit">시작하기</button>
+      <button class="ghost" type="button" id="lCancel">취소</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="lb" aria-label="사진 크게 보기">
+  <img id="lbImg" alt="">
+  <div class="dlg" style="padding:12px;text-align:center">
+    <button class="ghost" type="button" id="lbDel" hidden style="color:#fff;border-color:#fff">이 사진 지우기</button>
+    <button type="button" id="lbClose">닫기</button>
+  </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^(https:\/\/|data:image\/)/.test(String(u||''))?String(u):'';
+const STORE_KEY='dokseomiin-archive-v1';
+
+const MEET=[
+['2024-01-13','행복의 정복','버트런드 러셀','','방학 기념 신년회'],
+['2024-02-24','몰입','황농문','카페 마노아',''],
+['2024-03-23','아주 희미한 빛으로도','최은영','카페 마노아',''],
+['2024-04-20','클라라와 태양','가즈오 이시구로','광교푸른숲도서관 카페','호수공원 산책'],
+['2024-05-18','영혼의 미술관','알랭 드 보통','카페 마노아',''],
+['2024-06-29','이처럼 사소한 것들','클레어 키건','카페 마노아',''],
+['2024-07-20','나는 고양이로소이다','나쓰메 소세키','',''],
+['2024-08-09','마음','나쓰메 소세키','',''],
+['2024-09-07','아버지의 해방일지','정지아','카페 마노아',''],
+['2024-10-19','변신','프란츠 카프카','',''],
+['2024-11-16','각각의 계절','권여선','카페 마노아',''],
+['2024-12-21','채식주의자','한강','고기리 장수촌','송년회 · 드레스코드 리본'],
+['2025-01-18','희랍어 시간','한강','카페 마노아',''],
+['2025-02-15','카라마조프가의 형제들 (1)','도스토옙스키','K헤밍웨이 분당점','1권까지'],
+['2025-03-15','카라마조프가의 형제들 (2)','도스토옙스키','카페 르네상스','2부 6권까지'],
+['2025-04-19','카라마조프가의 형제들 (3)','도스토옙스키','카페 르네상스','이어 읽기'],
+['2025-05-24','다정소감','김혼비','카페 르네상스','카라마조프 완독 축하'],
+['2025-06-21','여름은 오래 그곳에 남아','마쓰이에 마사시','',''],
+['2025-07-26','스토너','존 윌리엄스','',''],
+['2025-08-16','주홍색 연구','아서 코난 도일','',''],
+['2025-09-27','교사의 말공부','','','각자 책장파먹기 1권'],
+['2025-11-01','무지의 즐거움','우치다 다쓰루','몬스마리',''],
+['2025-12-13','레슨 인 케미스트리','보니 가머스','푸른언덕','송년회'],
+['2026-01-16','작은 땅의 야수들','김주혜','올커피앤티',''],
+['2026-02-10','멋진 신세계','올더스 헉슬리','올커피앤티',''],
+['2026-03-28','지와 사랑','헤르만 헤세','올가정원','감명 깊은 구절 낭독'],
+['2026-04-25','0원으로 사는 삶','박정미','봉녕사 카페 금라',''],
+['2026-05-23','작별하지 않는다','한강','본누벨베이커리','그림책 이야기'],
+['2026-06-20','체호프 단편선','안톤 체호프','본누벨베이커리',''],
+['2026-07-25','모순','양귀자','',''],
+['2026-08-29','','','','책 이름이 남아 있지 않아요 · 아시는 분은 고쳐 주세요'],
+['2026-09-20','편안함의 습격','마이클 이스터','본누벨베이커리',''],
+['2026-10-18','대온실 수리 보고서','김금희','정지영커피로스터즈 화홍문점',''],
+['2026-11-29','나는 메트로폴리탄 미술관의 경비원입니다','패트릭 브링리','몬스마리',''],
+['2026-12-20','라쇼몬','아쿠타가와 류노스케','','']
+].map(([date,title,author,place,note])=>({date,title,author,place,note}));
+
+const AV=[
+['책','#f7b5c6','<path d="M9 13q5-2 11 1v15q-6-3-11-1z" fill="#fff"/><path d="M31 13q-5-2-11 1v15q6-3 11-1z" fill="#fff"/>'],
+['고양이','#bfe8da','<path d="M11 15l2-7 5 5h4l5-5 2 7v8a9 9 0 0 1-18 0z" fill="#fff"/><circle cx="16" cy="21" r="1.6" fill="#4a3440"/><circle cx="24" cy="21" r="1.6" fill="#4a3440"/>'],
+['꽃','#ffe3a8','<g fill="#fff"><circle cx="20" cy="13" r="5"/><circle cx="27" cy="18" r="5"/><circle cx="24" cy="26" r="5"/><circle cx="16" cy="26" r="5"/><circle cx="13" cy="18" r="5"/></g><circle cx="20" cy="20" r="4" fill="#f28aa5"/>'],
+['찻잔','#d6e2ff','<path d="M11 18h16v4a8 8 0 0 1-16 0z" fill="#fff"/><path d="M27 19h2a3 3 0 0 1 0 6h-3" stroke="#fff" stroke-width="2" fill="none"/><path d="M16 10q2 2 0 5M21 10q2 2 0 5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>'],
+['달','#e2d6ff','<path d="M24 9a11 11 0 1 0 7 18a9 9 0 0 1-7-18z" fill="#fff"/>'],
+['잎','#cdebc5','<path d="M10 30q0-18 20-20q0 20-20 20z" fill="#fff"/><path d="M10 30l14-14" stroke="#cdebc5" stroke-width="1.6"/>'],
+['별','#ffd6ba','<path d="M20 9l3.2 7 7.6.8-5.7 5.1 1.6 7.5L20 25.6l-6.7 3.8 1.6-7.5-5.7-5.1 7.6-.8z" fill="#fff"/>'],
+['하트','#ffc2d1','<path d="M20 30s-10-6-10-12a5 5 0 0 1 10-2a5 5 0 0 1 10 2c0 6-10 12-10 12z" fill="#fff"/>'],
+['곰','#ecd6c4','<circle cx="13" cy="13" r="4" fill="#fff"/><circle cx="27" cy="13" r="4" fill="#fff"/><circle cx="20" cy="21" r="10" fill="#fff"/><circle cx="16.5" cy="19" r="1.5" fill="#4a3440"/><circle cx="23.5" cy="19" r="1.5" fill="#4a3440"/><ellipse cx="20" cy="24" rx="3" ry="2" fill="#ecd6c4"/>'],
+['토끼','#f3d6ef','<ellipse cx="16" cy="11" rx="3" ry="7" fill="#fff"/><ellipse cx="24" cy="11" rx="3" ry="7" fill="#fff"/><circle cx="20" cy="23" r="9" fill="#fff"/><circle cx="17" cy="22" r="1.4" fill="#4a3440"/><circle cx="23" cy="22" r="1.4" fill="#4a3440"/>'],
+['해','#ffec9a','<circle cx="20" cy="20" r="7" fill="#fff"/><path d="M20 6v4M20 30v4M6 20h4M30 20h4M10 10l3 3M27 27l3 3M30 10l-3 3M13 27l-3 3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'],
+['구름','#c8edf4','<path d="M12 27a5 5 0 0 1 1-10a7 7 0 0 1 13-2a6 6 0 0 1 2 12z" fill="#fff"/>']
+];
+const avi=i=>{i=Number(i);return Number.isInteger(i)&&i>=0&&i<AV.length?i:0};
+const avSvg=(i,s=32)=>{const a=AV[avi(i)];return `<svg class="av" viewBox="0 0 40 40" width="${s}" height="${s}" role="img" aria-label="${a[0]}"><circle cx="20" cy="20" r="20" fill="${a[1]}"/>${a[2]}</svg>`};
+const COV=['#ffd6e0','#bfe8da','#ffe3a8','#d6e2ff','#f7c6b0','#e2d6ff','#cdebc5','#ffc2d1','#c8edf4'];
+
+const WD='일월화수목금토';
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const longD=s=>{const d=pd(s);return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`};
+const shortD=s=>{const d=pd(s);return `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`};
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const base=t=>String(t||'').replace(/ \(\d\)$/,'');
+const say=(el,t)=>{$(el).textContent=t};
+
+const S={uid:'local-user',me:{nick:'',av:0},people:{},log:[],reviews:[],photos:[],recs:[],cur:null,edit:null,yrOpen:null};
+
+function loadData(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');
+    if(Array.isArray(raw.log))S.log=raw.log;
+    if(Array.isArray(raw.reviews))S.reviews=raw.reviews;
+    if(Array.isArray(raw.photos))S.photos=raw.photos;
+    if(Array.isArray(raw.recs))S.recs=raw.recs;
+    if(raw.people&&typeof raw.people==='object')S.people=raw.people;
+  }catch(e){}
+  try{
+    const m=JSON.parse(localStorage.getItem('dm-me')||'null');
+    if(m&&m.nick){S.me={nick:String(m.nick),av:avi(m.av)};S.uid=m.uid||('u-'+rid());}
+  }catch(e){}
+}
+function saveData(){
+  try{
+    localStorage.setItem(STORE_KEY,JSON.stringify({log:S.log,reviews:S.reviews,photos:S.photos,recs:S.recs,people:S.people}));
+  }catch(e){
+    say('#syncNote','저장 공간이 부족해 일부 사진이 저장되지 않았어요.');
+  }
+}
+
+const meets=()=>{
+  const m=new Map(MEET.map(x=>[x.date,{...x}]));
+  S.log.forEach(x=>{
+    if(!x.date)return;
+    const o=m.get(x.date)||{date:x.date,title:'',author:'',place:'',note:''};
+    ['title','author','place','note'].forEach(k=>{if(typeof x[k]==='string')o[k]=x[k]});
+    m.set(x.date,o);
+  });
+  return [...m.values()].sort((a,b)=>a.date<b.date?-1:1);
+};
+const person=(uid,nick)=>{const p=S.people[uid];return{nick:(p&&p.nick)||nick||'회원',av:p?avi(p.av):0}};
+const rating=k=>{
+  const s=S.reviews.filter(r=>r.key===k).map(r=>Number(r.stars)).filter(n=>n>=1&&n<=5);
+  return s.length?{avg:s.reduce((a,b)=>a+b,0)/s.length,n:s.length}:null;
+};
+
+/* 로그인 */
+$('#avPick').innerHTML=AV.map((a,i)=>`<label title="${a[0]}"><input type="radio" name="av" value="${i}" aria-label="${a[0]}">${avSvg(i,44)}</label>`).join('');
+function paintMe(){
+  const b=$('#loginBtn');
+  if(S.me.nick){b.className='ghost';b.innerHTML=`<span class="who">${avSvg(S.me.av,26)}<span>${esc(S.me.nick)}</span></span>`}
+  else{b.className='pri';b.textContent='로그인'}
+}
+let after=null;
+function openLogin(then){
+  after=then||null;$('#nickIn').value=S.me.nick;
+  const r=document.querySelector(`#avPick input[value="${S.me.av}"]`);
+  if(r)r.checked=true;$('#lDlg').showModal();
+}
+$('#loginBtn').addEventListener('click',()=>openLogin());
+$('#lCancel').addEventListener('click',()=>$('#lDlg').close());
+$('#loginForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const nick=$('#nickIn').value.trim();if(!nick)return;
+  const av=avi((document.querySelector('#avPick input:checked')||{}).value||0);
+  if(!S.uid||S.uid==='local-user')S.uid='u-'+rid();
+  S.me={nick,av};
+  S.people[S.uid]={nick,av,at:Date.now()};
+  try{localStorage.setItem('dm-me',JSON.stringify({nick,av,uid:S.uid}))}catch(err){}
+  saveData();paintMe();renderAll();$('#lDlg').close();
+  const f=after;after=null;if(f)setTimeout(f,0);
+});
+const ready=f=>{if(!S.me.nick){openLogin(f);return false}return true};
+
+/* 히어로 & 책장 */
+function rHero(){
+  const all=meets(),read=all.filter(m=>m.title),books=new Set(read.map(m=>base(m.title)));
+  $('#nums').innerHTML=`<div><b>${all.length}번</b><span>만났어요</span></div><div><b>${books.size}권</b><span>함께 읽었어요</span></div><div><b>${S.photos.length}장</b><span>사진</span></div><div><b>${S.reviews.length}개</b><span>한 줄 감상</span></div>`;
+  const sh=$('#shelf'),keep=sh.scrollLeft,first=!sh.children.length;
+  sh.innerHTML=read.map((m,i)=>{
+    const h=60+((m.title.length*7+i*13)%36);
+    return `<button type="button" class="spine" data-k="${esc(m.date)}" style="height:${h}%;background:${COV[i%COV.length]}" aria-label="${esc(m.title)} 열기">${esc(base(m.title))}</button>`;
+  }).join('');
+  sh.scrollLeft=first?sh.scrollWidth:keep;
+}
+$('#shelf').addEventListener('click',e=>{const b=e.target.closest('.spine');if(b)openDet(b.dataset.k)});
+const shMove=d=>{const sh=$('#shelf');sh.scrollBy({left:d*sh.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+$('#shPrev').addEventListener('click',()=>shMove(-1));
+$('#shNext').addEventListener('click',()=>shMove(1));
+
+/* 앨범 */
+function rAlbum(){
+  const q=$('#q').value.trim().toLowerCase();
+  const list=meets().slice().reverse().filter(m=>!q||[m.title,m.author,m.place,m.note].join(' ').toLowerCase().includes(q));
+  const by={};list.forEach(m=>(by[m.date.slice(0,4)]=by[m.date.slice(0,4)]||[]).push(m));
+  const ys=Object.keys(by).sort().reverse();
+  if(!S.yrOpen){S.yrOpen=new Set([ys[0]]);try{const s=JSON.parse(localStorage.getItem('dm-years')||'null');if(Array.isArray(s))S.yrOpen=new Set(s.map(String))}catch(e){}}
+  $('#album').innerHTML=ys.map(y=>`<details class="yd" data-y="${y}"${q||S.yrOpen.has(y)?' open':''}><summary class="yr">${y}년 <span class="note">${by[y].length}번의 만남</span></summary><div class="grid">`+by[y].map(m=>{
+    const ph=S.photos.filter(p=>p.key===m.date).sort((a,b)=>a.at-b.at),url=ph[0]?safeUrl(ph[0].url):'';
+    const nR=S.reviews.filter(r=>r.key===m.date).length;
+    const ci=(m.date.split('-').reduce((a,b)=>a+Number(b),0))%COV.length;
+    const rt=rating(m.date);
+    return `<button type="button" class="card" data-k="${esc(m.date)}"><div class="cov" style="${url?`background-image:url('${esc(url)}')`:`background-color:${COV[ci]}`}">${url?'':esc(base(m.title)||'책 기록 없음')}</div><div class="meta"><span class="note">${shortD(m.date)}</span><b>${esc(m.title||'책 기록 없음')}</b>${m.place?`<span class="note">${esc(m.place)}</span>`:''}<div class="tags">${rt?`<span class="tag rt">★ ${rt.avg.toFixed(1)}</span>`:''}${ph.length?`<span class="tag">사진 ${ph.length}</span>`:''}${nR?`<span class="tag">한 줄 ${nR}</span>`:''}</div></div></button>`;
+  }).join('')+'</div></details>').join('')||'<p class="note">찾는 모임이 없어요.</p>';
+}
+$('#q').addEventListener('input',rAlbum);
+$('#album').addEventListener('toggle',e=>{
+  const d=e.target;if(!d.matches||!d.matches('details.yd')||$('#q').value.trim())return;
+  d.open?S.yrOpen.add(d.dataset.y):S.yrOpen.delete(d.dataset.y);
+  try{localStorage.setItem('dm-years',JSON.stringify([...S.yrOpen]))}catch(err){}
+},true);
+$('#allOpen').addEventListener('click',()=>{
+  const ds=[...document.querySelectorAll('details.yd')],open=!ds.every(d=>d.open);
+  ds.forEach(d=>d.open=open);$('#allOpen').textContent=open?'모두 접기':'모두 펼치기';
+});
+$('#album').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openDet(c.dataset.k)});
+
+/* 상세 */
+const det=$('#det');
+function openDet(k){
+  S.cur=k;const d=$('#dDel');d.dataset.arm='';d.textContent='이 모임 기록 삭제';
+  say('#dStatus','');say('#pStatus','');rDet();if(!det.open)det.showModal();
+}
+$('#dClose').addEventListener('click',()=>det.close());
+det.addEventListener('close',()=>{S.cur=null});
+function rDet(){
+  const k=S.cur;if(!k)return;
+  const m=meets().find(x=>x.date===k)||{date:k,title:'',author:'',place:'',note:''};
+  $('#dDate').textContent=longD(k);
+  $('#dTitle').textContent=m.title||'책 기록 없음';
+  $('#dDel').hidden=MEET.some(x=>x.date===k)||!S.log.some(x=>x.date===k);
+  const rt=rating(k);
+  $('#dSub').innerHTML=(rt?`<div class="avg"><span class="stars">${'★'.repeat(Math.round(rt.avg))}${'☆'.repeat(5-Math.round(rt.avg))}</span> <b>${rt.avg.toFixed(1)}</b> <span class="note">${rt.n}명의 평균 별점</span></div>`:'')
+    +[m.author&&esc(m.author),m.place&&`만난 곳 · ${esc(m.place)}`,m.note&&esc(m.note)].filter(Boolean).map(t=>`<div class="note">${t}</div>`).join('');
+  const ph=S.photos.filter(p=>p.key===k).sort((a,b)=>a.at-b.at);
+  $('#pCount').textContent=ph.length?`${ph.length}장`:'';
+  $('#dPhotos').innerHTML=ph.map(p=>{
+    const u=safeUrl(p.url);
+    return u?`<figure><img src="${esc(u)}" alt="${esc(shortD(k))} 모임 사진" data-id="${esc(p.id)}" loading="lazy"><figcaption>${esc(person(p.uid,p.nick).nick)}</figcaption></figure>`:'';
+  }).join('')||'<p class="note">아직 사진이 없어요. 그날 찍은 사진을 올려 주세요.</p>';
+  const rv=S.reviews.filter(r=>r.key===k).sort((a,b)=>a.at-b.at);
+  $('#dLines').innerHTML=rv.map(r=>{
+    const p=person(r.uid,r.nick);
+    return `<div class="line">${avSvg(p.av,30)}<p><span class="stars">${'★'.repeat(Math.min(5,Number(r.stars)||0))}</span> ${esc(r.text)}<br><span class="note">${esc(p.nick)}</span></p>${r.uid===S.uid?`<button class="ghost sm" type="button" data-rd="${esc(r.id)}">지우기</button>`:''}</div>`;
+  }).join('')||'<p class="note">첫 한 줄을 남겨 주세요.</p>';
+}
+$('#dLines').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-rd]');if(!b)return;
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 삭제';return}
+  S.reviews=S.reviews.filter(r=>r.id!==b.dataset.rd);saveData();renderAll();
+});
+$('#lineForm').addEventListener('submit',e=>{
+  e.preventDefault();if(!ready(()=>$('#lineForm').requestSubmit()))return;
+  const t=$('#lText').value.trim();if(!t||!S.cur)return;
+  S.reviews.push({id:rid(),key:S.cur,stars:Number($('#lStars').value),text:t,nick:S.me.nick,uid:S.uid,at:Date.now()});
+  saveData();$('#lText').value='';renderAll();
+});
+
+/* 사진 */
+async function shrinkDataUrl(file){
+  return new Promise(res=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const r=Math.min(1,1000/Math.max(img.width,img.height));
+        const c=document.createElement('canvas');c.width=Math.round(img.width*r);c.height=Math.round(img.height*r);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL('image/jpeg',.78));
+      };
+      img.onerror=()=>res('');
+      img.src=fr.result;
+    };
+    fr.onerror=()=>res('');
+    fr.readAsDataURL(file);
+  });
+}
+$('#pFile').addEventListener('click',e=>{if(!ready(()=>$('#pFile').click()))e.preventDefault()});
+$('#pFile').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';const k=S.cur;if(!files.length||!k)return;
+  let n=0;
+  for(const f of files){
+    say('#pStatus',`올리는 중 ${n+1}/${files.length}`);
+    const url=await shrinkDataUrl(f);
+    if(!url)continue;
+    S.photos.push({id:rid(),key:k,url,uid:S.uid,nick:S.me.nick,at:Date.now()});
+    n++;
+  }
+  saveData();renderAll();say('#pStatus',`${n}장 올렸어요.`);
+});
+const lb=$('#lb');let lbId=null;
+$('#dPhotos').addEventListener('click',e=>{
+  const im=e.target.closest('img');if(!im)return;
+  lbId=im.dataset.id;const p=S.photos.find(x=>x.id===lbId);
+  $('#lbImg').src=im.src;$('#lbImg').alt=im.alt;
+  $('#lbDel').hidden=!(p&&p.uid===S.uid);
+  $('#lbDel').textContent='이 사진 지우기';$('#lbDel').dataset.arm='';
+  lb.showModal();
+});
+$('#lbClose').addEventListener('click',()=>lb.close());
+$('#lbDel').addEventListener('click',()=>{
+  const b=$('#lbDel');if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 지워져요';return}
+  S.photos=S.photos.filter(p=>p.id!==lbId);saveData();lb.close();renderAll();
+});
+
+/* 모임 기록 추가·수정·삭제 (회원 가능) */
+const mDlg=$('#mDlg');
+function openMeet(k){
+  if(!ready(()=>openMeet(k)))return;
+  const m=k?meets().find(x=>x.date===k):null;S.edit=k||null;
+  $('#mHead').textContent=k?'모임 정보 고치기':'모임 기록 추가';
+  $('#mDate').value=m?m.date:'';$('#mDate').disabled=!!k;
+  $('#mTitle').value=m?m.title:'';$('#mAuthor').value=m?m.author:'';$('#mPlace').value=m?m.place:'';$('#mNote').value=m?m.note:'';
+  $('#mWarn').textContent='';mDlg.showModal();
+}
+$('#addMeet').addEventListener('click',()=>openMeet(null));
+$('#dEdit').addEventListener('click',()=>openMeet(S.cur));
+$('#mDate').addEventListener('change',()=>{
+  if(S.edit)return;
+  const d=$('#mDate').value;
+  $('#mWarn').textContent=meets().some(x=>x.date===d)?'이미 기록이 있는 날짜예요. 저장하면 기존 내용을 덮어씁니다.':'';
+});
+$('#mCancel').addEventListener('click',()=>mDlg.close());
+$('#mForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const date=S.edit||$('#mDate').value;if(!date)return;
+  const item={date,title:$('#mTitle').value.trim(),author:$('#mAuthor').value.trim(),place:$('#mPlace').value.trim(),note:$('#mNote').value.trim(),uid:S.uid,at:Date.now()};
+  const idx=S.log.findIndex(x=>x.date===date);
+  if(idx>=0)S.log[idx]=item;else S.log.push(item);
+  saveData();mDlg.close();renderAll();
+  if(!S.edit)openDet(date);
+});
+$('#dDel').addEventListener('click',()=>{
+  const b=$('#dDel'),k=S.cur;if(!k||!ready())return;
+  const ph=S.photos.filter(p=>p.key===k),rv=S.reviews.filter(r=>r.key===k);
+  if(b.dataset.arm!=='1'){
+    b.dataset.arm='1';
+    b.textContent=`한 번 더 누르면 삭제돼요${ph.length||rv.length?` (사진 ${ph.length}장, 감상 ${rv.length}개 포함)`:''}`;
+    return;
+  }
+  S.photos=S.photos.filter(p=>p.key!==k);
+  S.reviews=S.reviews.filter(r=>r.key!==k);
+  S.log=S.log.filter(x=>x.date!==k);
+  saveData();det.close();renderAll();
+});
+
+/* 추천 */
+function rRecs(){
+  const list=S.recs.slice().sort((a,b)=>b.at-a.at);
+  $('#recList').innerHTML=list.map(r=>{
+    const p=person(r.uid,r.nick);
+    return `<div class="rec">${avSvg(p.av,38)}<div><b>${esc(r.title)}</b>${r.author?` <span class="note">${esc(r.author)}</span>`:''}${r.why?`<div style="margin:2px 0">${esc(r.why)}</div>`:''}<div class="note">${esc(p.nick)} 추천${r.uid===S.uid?` · <button class="ghost sm" type="button" data-del="${esc(r.id)}">지우기</button>`:''}</div></div></div>`;
+  }).join('')||'<p class="note">아직 추천이 없어요. 첫 책을 권해 주세요.</p>';
+}
+$('#recList').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-del]');if(!b)return;
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='한 번 더 누르면 삭제';return}
+  S.recs=S.recs.filter(r=>r.id!==b.dataset.del);saveData();renderAll();
+});
+$('#recForm').addEventListener('submit',e=>{
+  e.preventDefault();if(!ready(()=>$('#recForm').requestSubmit()))return;
+  const t=$('#rTitle').value.trim();if(!t)return;
+  S.recs.push({id:rid(),title:t,author:$('#rAuthor').value.trim(),why:$('#rWhy').value.trim(),nick:S.me.nick,uid:S.uid,at:Date.now()});
+  saveData();$('#recForm').reset();renderAll();say('#recStatus','추천을 남겼어요. 고마워요!');
+});
+
+function renderAll(){rHero();rAlbum();rRecs();if(S.cur)rDet()}
+loadData();paintMe();renderAll();
+}
+</script>
+</body>
+</html>
