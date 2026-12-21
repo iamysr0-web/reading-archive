@@ -57,7 +57,7 @@ th{color:var(--mute);font-weight:500}
 
   <div class="card">
     <h2>현황 요약</h2>
-    <div id="summary" style="display:flex;flex-wrap:wrap;gap:18px;font-size:16px"></div>
+    <div id="summary" style="display:flex;flex-wrap:wrap;gap:18px;font-size:16px">불러오는 중...</div>
   </div>
 
   <div class="card">
@@ -77,12 +77,28 @@ th{color:var(--mute);font-weight:500}
   </div>
 </div>
 
-<script>
-{
-const ADMIN_PASS='1229'; // ← 여기서 원하는 비밀번호로 바꾸세요.
-const STORE_KEY='dokseomiin-archive-v1';
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getDatabase, ref, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const ADMIN_PASS='1234'; // ← 여기서 원하는 비밀번호로 바꾸세요.
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDC4SPFNzwM2jXqPPnMsunDcNPQfan7CK0",
+  authDomain: "reading-archive-d579d.firebaseapp.com",
+  databaseURL: "https://reading-archive-d579d-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "reading-archive-d579d",
+  storageBucket: "reading-archive-d579d.firebasestorage.app",
+  messagingSenderId: "1067914098750",
+  appId: "1:1067914098750:web:410162aee39a8e3ea6f96f"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toArr=obj=>obj?Object.entries(obj).map(([k,v])=>({...v,id:v.id||k})):[];
 
 const MEET=[
 ['2024-01-13','행복의 정복','버트런드 러셀','','방학 기념 신년회'],
@@ -123,17 +139,6 @@ const MEET=[
 ].map(([date,title,author,place,note])=>({date,title,author,place,note}));
 
 let S={log:[],reviews:[],photos:[],recs:[],people:{}};
-function load(){
-  try{
-    const raw=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');
-    S.log=Array.isArray(raw.log)?raw.log:[];
-    S.reviews=Array.isArray(raw.reviews)?raw.reviews:[];
-    S.photos=Array.isArray(raw.photos)?raw.photos:[];
-    S.recs=Array.isArray(raw.recs)?raw.recs:[];
-    S.people=raw.people&&typeof raw.people==='object'?raw.people:{};
-  }catch(e){}
-}
-function save(){localStorage.setItem(STORE_KEY,JSON.stringify(S))}
 function meets(){
   const m=new Map(MEET.map(x=>[x.date,{...x}]));
   S.log.forEach(x=>{
@@ -147,7 +152,6 @@ function meets(){
 const nick=(uid,n)=>(S.people[uid]&&S.people[uid].nick)||n||'회원';
 
 function render(){
-  load();
   const all=meets();
   $('#summary').innerHTML=`<span>전체 모임: <b>${all.length}회</b></span><span>사진: <b>${S.photos.length}장</b></span><span>한 줄 감상: <b>${S.reviews.length}개</b></span><span>추천 책: <b>${S.recs.length}권</b></span>`;
 
@@ -160,17 +164,29 @@ function render(){
 
 $('#pwForm').addEventListener('submit',e=>{
   e.preventDefault();
-  if($('#pwIn').value===ADMIN_PASS){$('#gate').hidden=true;$('#panel').hidden=false;render();}
-  else{$('#pwErr').textContent='비밀번호가 맞지 않아요.';}
+  if($('#pwIn').value===ADMIN_PASS){
+    $('#gate').hidden=true;$('#panel').hidden=false;
+    onValue(ref(db),snap=>{
+      const val=snap.val()||{};
+      S.people=val.people||{};
+      S.log=toArr(val.log);
+      S.reviews=toArr(val.reviews);
+      S.photos=toArr(val.photos);
+      S.recs=toArr(val.recs);
+      render();
+    });
+  } else {
+    $('#pwErr').textContent='비밀번호가 맞지 않아요.';
+  }
 });
 
-$('#panel').addEventListener('click',e=>{
+$('#panel').addEventListener('click',async e=>{
   const bl=e.target.closest('button[data-del-log]');
-  if(bl&&confirm('이 모임 기록을 삭제할까요?')){S.log=S.log.filter(x=>x.date!==bl.dataset.delLog);save();render();return}
+  if(bl&&confirm('이 모임 기록을 삭제할까요?')){await remove(ref(db,'log/'+bl.dataset.delLog));return}
   const br=e.target.closest('button[data-del-rev]');
-  if(br&&confirm('이 한 줄 감상을 삭제할까요?')){S.reviews=S.reviews.filter(x=>x.id!==br.dataset.delRev);save();render();return}
+  if(br&&confirm('이 한 줄 감상을 삭제할까요?')){await remove(ref(db,'reviews/'+br.dataset.delRev));return}
   const bc=e.target.closest('button[data-del-rec]');
-  if(bc&&confirm('이 추천 책을 삭제할까요?')){S.recs=S.recs.filter(x=>x.id!==bc.dataset.delRec);save();render();return}
+  if(bc&&confirm('이 추천 책을 삭제할까요?')){await remove(ref(db,'recs/'+bc.dataset.delRec));return}
 });
 
 $('#csvBtn').addEventListener('click',()=>{
@@ -186,7 +202,6 @@ $('#csvBtn').addEventListener('click',()=>{
   a.download=`독서미인_아카이브_${new Date().toISOString().slice(0,10)}.csv`;
   a.click();
 });
-}
 </script>
 </body>
 </html>
