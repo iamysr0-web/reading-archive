@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
 <title>독서미인 아카이브</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23fad3dd'/%3E%3Cpath d='M36 58q26-10 54 6v70q-28-14-54-6z' fill='%23ffffff'/%3E%3Cpath d='M144 58q-26-10-54 6v70q28-14 54-6z' fill='%23fff8fa'/%3E%3Cpath d='M90 64v70' stroke='%23f28aa5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M52 78h22M52 94h22M52 110h16M106 78h22M106 94h22M106 110h16' stroke='%23f28aa5' stroke-width='5' stroke-linecap='round' opacity='.45'/%3E%3Ccircle cx='134' cy='50' r='10' fill='%237ccab4'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23fad3dd'/%3E%3Cpath d='M36 58q26-10 54 6v70q-28-14-54-6z' fill='%23ffffff'/%3E%3Cpath d='M144 58q-26-10-54 6v70q28-14 54-6z' fill='%23fff8fa'/%3E%3Cpath d='M90 64v70' stroke='%23f28aa5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M52 78h22M52 94h22M52 110h16M106 78h22M106 94h22M106 110h16' stroke='%23f28aa5' stroke-width='5' stroke-linecap='round' opacity='.45'/%3E%3Ccircle cx='134' cy='50' r='10' fill='%237ccab4'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23fad3dd'/%3E%3Cpath d='M36 58q26-10 54 6v70q-28-14-54-6z' fill='%23ffffff'/%3E%3Cpath d='M144 58q-26-10-54 6v70q28-14 54-6z' fill='%23fff8fa'/%3E%3Cpath d='M90 64v70' stroke='%23f28aa5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M52 78h22M52 94h22M52 110h16M106 78h22M106 94h22M106 110h16' stroke='%23f28aa5' stroke-width='5' stroke-linecap='round' opacity='.45'/%3E%3Ccircle cx='134' cy='50' r='10' fill='%237ccab4'/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-title" content="독서미인">
 <meta name="theme-color" content="#fad3dd">
@@ -47,6 +48,15 @@ label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .sm{min-height:36px;padding:0 12px;font-size:13px}
 .note{font-size:14px;color:var(--mute)}
 [hidden]{display:none!important}
+
+/* 잠금 화면 */
+#lockScreen{position:fixed;inset:0;z-index:9999;background:var(--roseS);display:flex;align-items:center;justify-content:center;padding:20px}
+.lockCard{background:var(--card);border-radius:24px;padding:30px 24px;width:min(100%,380px);text-align:center;box-shadow:0 8px 28px rgba(74,52,64,.12)}
+.lockCard h1{font-family:var(--font-logo);font-size:40px;color:var(--rose);margin:0 0 8px}
+.lockCard p{margin:0 0 18px;font-size:14px;color:var(--mute)}
+.lockCard input{text-align:center;letter-spacing:2px;margin-bottom:10px}
+.lockCard button{width:100%}
+#lockErr{color:#c23b5a;font-size:13px;min-height:20px;margin:8px 0 0}
 
 header.band{padding-block:12px}
 header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
@@ -129,6 +139,18 @@ footer{font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
+
+<div id="lockScreen">
+  <form class="lockCard" id="lockForm">
+    <h1>독서미인 아카이브</h1>
+    <p>모임원만 입장할 수 있어요.<br>공용 비밀번호를 입력해 주세요.</p>
+    <input id="lockIn" type="password" placeholder="비밀번호" required autofocus>
+    <button type="submit" class="pri">입장하기</button>
+    <p id="lockErr"></p>
+  </form>
+</div>
+
+<div id="appWrap" hidden>
 <header class="band">
   <div class="wrap">
     <span class="logo hand">독서미인 아카이브</span>
@@ -182,6 +204,7 @@ footer{font-size:13px;color:var(--mute)}
 </section>
 
 <footer class="band"><div class="wrap">이 아카이브에는 회원 실명·연락처를 담지 않아요. 다른 분 얼굴이 나온 사진은 동의를 받고 올려 주세요.</div></footer>
+</div>
 
 <dialog id="det" aria-labelledby="dTitle">
   <div class="dlg">
@@ -264,6 +287,25 @@ footer{font-size:13px;color:var(--mute)}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const CLUB_PASS = '2018'; // ← 여기서 모임원 공용 비밀번호를 원하시는 값으로 바꾸세요.
+
+const unlock = () => {
+  document.getElementById('lockScreen').hidden = true;
+  document.getElementById('appWrap').hidden = false;
+};
+if (localStorage.getItem('dm-unlocked') === CLUB_PASS) {
+  unlock();
+}
+document.getElementById('lockForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (document.getElementById('lockIn').value === CLUB_PASS) {
+    try { localStorage.setItem('dm-unlocked', CLUB_PASS); } catch (err) {}
+    unlock();
+  } else {
+    document.getElementById('lockErr').textContent = '비밀번호가 맞지 않아요. 다시 입력해 주세요.';
+  }
+});
 
 const firebaseConfig = {
   apiKey: "AIzaSyDC4SPFNzwM2jXqPPnMsunDcNPQfan7CK0",
